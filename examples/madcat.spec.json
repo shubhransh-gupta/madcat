@@ -1,0 +1,28 @@
+{
+  "feature": "InstantCheckout",
+  "jira": "PROJ-412",
+  "androidPackage": "com.company.checkout",
+  "flags": [
+    {
+      "key": "enable_instant_checkout",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "models": [
+    {
+      "name": "CheckoutSession",
+      "fields": [
+        { "name": "sessionId", "type": "string" },
+        { "name": "amountCents", "type": "int" },
+        { "name": "currency", "type": "string" },
+        { "name": "promoCode", "type": "string?" }
+      ]
+    }
+  ],
+  "states": ["Idle", "Loading", "Success", "Error"],
+  "endpoints": [
+    { "name": "initCheckout", "method": "POST", "path": "/v1/checkout/init" },
+    { "name": "getCheckoutStatus", "method": "GET", "path": "/v1/checkout/status" }
+  ]
+}

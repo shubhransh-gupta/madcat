@@ -34,6 +34,9 @@ Before taking action, confirm (or extract from the user's prompt):
    - Exact API endpoints, request/response schemas, and business rules specified by the user.
 4. **Connected Tools / Integrations**:
    - Check available tools, MCP servers, or CLIs (Jira, Figma, Firebase Crashlytics, Slack, GitHub). If any integration is not connected, ask the user for exports/links or output ready-to-use payloads/messages.
+5. **PR-First Git Rule & IDE Setup**:
+   - **Never push directly to `main`/`master`** in any target repo. Always create a `feat/<slug>` or `fix/<slug>` branch and open a Pull Request.
+   - Use [ide-and-codegen.md](./references/ide-and-codegen.md) for `madcat init`, `madcat codegen`, Xcode/Android Studio bridges, visual diffing, and launching **MadCat Mission Control** (`madcat ui`).
 
 ---
 
@@ -69,8 +72,9 @@ Implement the feature across each target repo (in parallel workers if supported,
 2. **Centralized Logic Parity**:
    - Mirror the exact state transitions, edge-case guards, API payloads, error codes, and Remote Config/XPC flag checks across all target platforms.
    - Keep UI idiomatic per platform (Jetpack Compose/XML on Android, SwiftUI/UIKit on iOS, React/TS on Web), but **never diverge** on business rules, API sequencing, or flag evaluation.
-3. **Parity Self-Audit**:
-   - Diff the business-logic layers side-by-side (Android vs. iOS [+ Web]) to verify 1:1 parity.
+3. **Parity Self-Audit & Contract Codegen**:
+   - Optionally generate 1:1 Kotlin, Swift, and TypeScript contracts from `madcat.spec.json` via `./bin/madcat codegen --spec madcat.spec.json --out generated`.
+   - Diff the business-logic layers side-by-side (Android vs. iOS [+ Web]) or inspect them in **MadCat Mission Control** (`./bin/madcat ui`) to verify 1:1 parity.
 
 ### Gate 4: Automated Unit & UI Tests + Mandatory Rerun Gate (Hard Blocker)
 Once implementation is complete, **do not proceed to Gate 5 (Launch Review), Gate 6 (Builds), or Gate 7 (Slack)** until all automated unit and UI tests are written, executed, and passing:
@@ -86,8 +90,9 @@ Once implementation is complete, **do not proceed to Gate 5 (Launch Review), Gat
    - **Android**: **Android UI Tests** (Jetpack Compose `createComposeRule` / Espresso / UIAutomator).
    - **Web** *(if enabled)*: **Web UI / E2E Tests** (Playwright / Cypress / React Testing Library).
 3. **Execute & Rerun All Test Suites**:
-   - Run every unit test suite and every UI test suite (**iOS XCUITest**, **Android UI tests**, and **Web UI tests** if enabled).
-   - If any test fails or was modified, fix the root cause and **rerun** the full unit + UI test suite until **all suites pass with zero failures**.
+   - Run every unit test suite and every UI test suite (**iOS XCUITest**, **Android UI tests**, and **Web UI tests** if enabled)—directly via `./bin/madcat xcode test` / `./bin/madcat android test` or platform test runners.
+   - Optionally run **Visual Figma-to-Simulator Diffing** (`./bin/madcat visual-diff`) on captured screenshots.
+   - **Self-Healing UI Tests:** If an `XCUITest`, Compose UI, or Playwright test fails due to an intentional Figma copy/layout update (not a logic regression), update the selector/assertion and **rerun** the full unit + UI test suite until **all suites pass with zero failures**.
 4. **Record Dev Test Evidence & Gate Check**:
    - Complete the Dev Test Plan / Checklist and Execution Log in [launch-review-and-dev-test.md](./references/launch-review-and-dev-test.md) with exact commands and pass counts.
    - **Hard Gate:** Only after all unit tests and UI tests (XCUITest, Android UI, Web UI) have been executed and verified green may you trigger **Gate 5 (Launch Review)**, **Gate 6 (Dual Builds & Artifacts)**, and **Gate 7 (Slack Notification)**.

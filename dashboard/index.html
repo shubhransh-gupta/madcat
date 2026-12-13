@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MadCat Mission Control — Cross-Platform IDE</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0d1320;
+    }
+    .brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    nav button.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 960px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 15px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .gate-status {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+    }
+    .gate-blocker { background: rgba(248, 113, 113, 0.14); color: var(--err); }
+    pre {
+      background: #080b12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      max-height: 460px;
+    }
+    select, textarea, input {
+      background: #080b12;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🐾 MadCat Mission Control <span class="pill" id="feature-pill">Loading spec...</span></div>
+    <div class="muted" id="jira-pill">PR-First + Hard Test Gate Active</div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showTab('pipeline', this)">7-Gate Pipeline</button>
+    <button onclick="showTab('parity', this)">1:1 Parity Diff</button>
+    <button onclick="showTab('flags', this)">XPC / Remote Config</button>
+    <button onclick="showTab('crash', this)">Crashlytics Triage</button>
+  </nav>
+
+  <main>
+    <section id="pipeline" class="tab active">
+      <div class="grid" id="gates-grid"></div>
+    </section>
+
+    <section id="parity" class="tab">
+      <div class="grid-3">
+        <div class="card"><h3>Android (Kotlin)</h3><pre id="code-android">Run madcat codegen to populate.</pre></div>
+        <div class="card"><h3>iOS (Swift)</h3><pre id="code-ios">Run madcat codegen to populate.</pre></div>
+        <div class="card"><h3>Web (TypeScript)</h3><pre id="code-web">Run madcat codegen to populate.</pre></div>
+      </div>
+    </section>
+
+    <section id="flags" class="tab">
+      <div class="card">
+        <h3>Live XPC / Remote Config Simulator</h3>
+        <p class="muted">Simulate ON, OFF, and Malformed fallback payloads identically across Android, iOS, and Web.</p>
+        <div id="flags-list"></div>
+        <h4>Simulated Payload</h4>
+        <pre id="flags-json">{}</pre>
+      </div>
+    </section>
+
+    <section id="crash" class="tab">
+      <div class="card">
+        <h3>Firebase Crashlytics &amp; Sibling Platform Audit</h3>
+        <p class="muted">Paste a stack trace to generate a cross-platform audit checklist.</p>
+        <textarea id="trace-input" rows="6" style="width:100%;" placeholder="Paste Crashlytics stack trace here..."></textarea>
+        <pre id="trace-output" style="margin-top:12px;">Waiting for stack trace...</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GATES = [
+      { id: 1, title: "1. Discovery & Jira Subtasks", desc: "Figma + Jira + XPC flags decomposed into Agile subtasks.", badge: "Ready" },
+      { id: 2, title: "2. Tech Doc & Requirements", desc: "Requirements, state machine & API contracts inside Tech Doc.", badge: "Ready" },
+      { id: 3, title: "3. 1:1 Parity Implementation", desc: "Centralized business logic in Android, iOS & optional Web.", badge: "Branch + PR" },
+      { id: 4, title: "4. Unit + UI Tests & Rerun", desc: "JUnit/XCTest + Android UI + XCUITest + Web E2E rerun green.", badge: "Hard Blocker", blocker: true },
+      { id: 5, title: "5. Launch Review", desc: "Kill switches, rollout plan & Crashlytics thresholds.", badge: "Gated by #4" },
+      { id: 6, title: "6. Dual Builds & Artifacts", desc: "Android (.apk/.aab) + iOS (.ipa/.xcarchive) + Web bundle.", badge: "Gated by #4" },
+      { id: 7, title: "7. Slack Stakeholder Update", desc: "Posts artifacts, Jira & review links to Slack.", badge: "Gated by #4" }
+    ];
+
+    function showTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function renderGates() {
+      const grid = document.getElementById('gates-grid');
+      grid.innerHTML = GATES.map(g => `
+        <div class="card">
+          <h3>${g.title}</h3>
+          <div class="muted">${g.desc}</div>
+          <span class="gate-status ${g.blocker ? 'gate-blocker' : ''}">${g.badge}</span>
+        </div>
+      `).join('');
+    }
+
+    const flagStates = {};
+    function renderFlags(flags) {
+      const list = document.getElementById('flags-list');
+      if (!flags.length) { list.innerHTML = '<p class="muted">No flags in madcat.spec.json.</p>'; return; }
+      flags.forEach(f => { flagStates[f.key] = f.default ?? false; });
+      list.innerHTML = flags.map(f => `
+        <div class="row">
+          <div><strong>${f.key}</strong> <span class="muted">(${f.type || 'bool'})</span></div>
+          <select onchange="updateFlag('${f.key}', this.value)">
+            <option value="false">OFF (default)</option>
+            <option value="true">ON</option>
+            <option value="__malformed__">Malformed Fallback</option>
+          </select>
+        </div>
+      `).join('');
+      document.getElementById('flags-json').textContent = JSON.stringify(flagStates, null, 2);
+    }
+
+    function updateFlag(key, val) {
+      if (val === 'true') flagStates[key] = true;
+      else if (val === 'false') flagStates[key] = false;
+      else flagStates[key] = null;
+      document.getElementById('flags-json').textContent = JSON.stringify(flagStates, null, 2);
+    }
+
+    document.getElementById('trace-input').addEventListener('input', (e) => {
+      const text = e.target.value.trim();
+      if (!text) { document.getElementById('trace-output').textContent = 'Waiting for stack trace...'; return; }
+      const platform = /NullPointerException|kotlin|java\./i.test(text) ? 'Android' : (/EXC_BAD_ACCESS|Swift|UIKit/i.test(text) ? 'iOS' : 'Cross-Platform');
+      document.getElementById('trace-output').textContent =
+        `Detected Primary Platform: ${platform}\n` +
+        `1. Check recent bug PRs touching the crashing module.\n` +
+        `2. Audit sibling codebase(s) for identical business-logic condition.\n` +
+        `3. Add regression Unit + UI/XCUITest reproducing this trace.\n` +
+        `4. Open fix/ PR (never push directly to main).`;
+    });
+
+    async function boot() {
+      renderGates();
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        if (data.spec) {
+          document.getElementById('feature-pill').textContent = data.spec.feature || 'MadCat';
+          document.getElementById('jira-pill').textContent = `${data.spec.jira || 'No Jira'} · PR-First Active`;
+          renderFlags(data.spec.flags || []);
+        }
+        if (data.contracts) {
+          if (data.contracts.android) document.getElementById('code-android').textContent = data.contracts.android;
+          if (data.contracts.ios) document.getElementById('code-ios').textContent = data.contracts.ios;
+          if (data.contracts.web) document.getElementById('code-web').textContent = data.contracts.web;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

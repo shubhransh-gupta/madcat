@@ -75,6 +75,15 @@ MadCat is written in standard `SKILL.md` + markdown format—**no vendor lock-in
 
 ---
 
+## What's Inside MadCat
+
+- **7-Gate Agile Lifecycle**: Figma + Jira + XPC/Remote Config -> Tech Doc & Requirements -> 1:1 Parity Implementation -> **Hard-Gated Unit + UI Tests (`XCUITest`, Android UI, Web E2E) & Mandatory Rerun** -> Launch Review -> Dual Builds & Artifacts -> Slack Notification.
+- **Direct Xcode & Android Studio Bridges (`./bin/madcat xcode` / `android`)**: Boot Simulators, run `XCUITest` & Compose/Espresso UI tests, capture screenshots, and pull recent macOS/iOS crash logs.
+- **MadCat Mission Control (`./bin/madcat ui`)**: Local-first companion IDE HUD with a 7-Gate Pipeline Board, Side-by-Side Kotlin/Swift/TypeScript Parity Viewer, Live XPC Flag Simulator, and Crashlytics Triage Assistant.
+- **Contract-First 1:1 Codegen (`./bin/madcat codegen`)**: Generates identical Kotlin, Swift, TypeScript models, state machines, XPC flags, and parity test fixtures from a single `madcat.spec.json`.
+- **Visual Figma-to-Simulator Diff (`./bin/madcat visual-diff`)**: Compares Simulator/Emulator screenshots against Figma exports.
+- **PR-First Enforcement**: Never pushes directly to `main`; always works on `feat/` / `fix/` branches and opens PRs.
+
 ## Quick Start
 
 ### 1. Install
@@ -88,7 +97,20 @@ git clone https://github.com/shubhransh-gupta/madcat.git ~/.claude/skills/madcat
 git clone https://github.com/shubhransh-gupta/madcat.git ~/.gemini/config/skills/madcat
 ```
 
-### 2. Trigger MadCat in Your Prompt
+### 2. Initialize a Repo, Generate 1:1 Contracts & Launch Mission Control
+
+```bash
+# 1. Wire AGENTS.md, CLAUDE.md, .cursorrules & madcat.spec.json into your repo
+./bin/madcat init --root /path/to/your-repo
+
+# 2. Generate 1:1 Kotlin + Swift + TypeScript contracts from madcat.spec.json
+./bin/madcat codegen --spec examples/madcat.spec.json --out generated
+
+# 3. Launch MadCat Mission Control IDE HUD
+./bin/madcat ui --workspace . --port 4242
+```
+
+### 3. Trigger MadCat in Your Prompt
 
 **New Feature:**
 > *"Use `madcat` for Jira `PROJ-412` (`https://figma.com/...`). Target Android (`/repos/app-android`) and iOS (`/repos/app-ios`). Use XPC flag `enable_instant_checkout` and these APIs: `POST /v1/checkout/init`, `GET /v1/checkout/status`."*
