@@ -1,16 +1,16 @@
 ---
-name: cross-platform-feature-lifecycle
+name: madcat
 description: >-
-  End-to-end Agile feature and Crashlytics bug-fix lifecycle skill for a single
-  developer shipping identical business logic across separate Android, iOS, and
-  optional Web codebases. Works with any AI coding agent (Claude Code, Cursor,
-  Devin, Antigravity, etc.). Use when building a cross-platform feature (Figma,
-  Jira, XPC/Remote Config flags, Tech Doc, parity implementation, Dev Test,
-  Launch Review, dual builds/artifacts, Slack stakeholder notification) or
+  MadCat: End-to-end Agile feature and Crashlytics bug-fix lifecycle skill for a
+  single developer shipping identical business logic across separate Android,
+  iOS, and optional Web codebases. Works with any AI coding agent (Claude Code,
+  Cursor, Devin, Antigravity, etc.). Use when building a cross-platform feature
+  (Figma, Jira, XPC/Remote Config flags, Tech Doc, parity implementation, Dev
+  Test, Launch Review, dual builds/artifacts, Slack stakeholder notification) or
   fixing Firebase Crashlytics / bug PRs across native platforms.
 ---
 
-# Cross-Platform Feature & Crash-Fix Lifecycle
+# MadCat — Cross-Platform Feature & Crash-Fix Lifecycle
 
 Use this skill when a single developer owns a feature or bug fix across **separate native codebases** (**Android** and **iOS**, plus **Web** if requested) with **centralized business logic** and **1:1 API/logic parity**.
 
