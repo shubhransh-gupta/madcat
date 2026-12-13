@@ -14,8 +14,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import blast_radius  # noqa: E402
 import madcat_init  # noqa: E402
 import mission_control  # noqa: E402
+import parity_audit  # noqa: E402
+import self_heal  # noqa: E402
 import spec_codegen  # noqa: E402
 import visual_diff  # noqa: E402
 
@@ -97,6 +100,35 @@ class MadCatTests(unittest.TestCase):
             self.assertIn("android", payload["contracts"])
             self.assertIn("ios", payload["contracts"])
             self.assertIn("web", payload["contracts"])
+
+    def test_parity_audit_scores_generated_repos_100_percent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            gen_dir = Path(tmp) / "generated"
+            spec_path = ROOT / "examples" / "madcat.spec.json"
+            spec_codegen.generate_all(spec_path, gen_dir, include_web=True)
+
+            report = parity_audit.audit_parity(
+                spec_path,
+                android_dir=gen_dir / "android",
+                ios_dir=gen_dir / "ios",
+                web_dir=gen_dir / "web",
+            )
+            self.assertTrue(report["parityPassed"])
+            self.assertEqual(report["overallParityScore"], 100.0)
+
+    def test_self_heal_classifies_xcuitest_selector_drift(self) -> None:
+        log = "XCUITest failed: No matches found for descendants matching identifier 'checkout_btn'"
+        res = self_heal.classify_test_failure(log)
+        self.assertTrue(res["autoHealable"])
+        self.assertEqual(res["findings"][0]["category"], "ui_selector_drift")
+
+    def test_blast_radius_maps_crash_to_sibling_platforms_and_kill_switches(self) -> None:
+        trace = "Fatal Exception: java.lang.NullPointerException at CheckoutSession /v1/checkout/init"
+        res = blast_radius.analyze_blast_radius(ROOT / "examples" / "madcat.spec.json", trace)
+        self.assertEqual(res["primaryPlatform"], "android")
+        self.assertIn("ios", res["auditSiblingPlatforms"])
+        self.assertIn("enable_instant_checkout", res["availableKillSwitches"])
+        self.assertIn("/v1/checkout/init", res["matchedEndpoints"])
 
 
 if __name__ == "__main__":

@@ -82,6 +82,8 @@ MadCat is written in standard `SKILL.md` + markdown format—**no vendor lock-in
 - **MadCat Mission Control (`./bin/madcat ui`)**: Local-first companion IDE HUD with a 7-Gate Pipeline Board, Side-by-Side Kotlin/Swift/TypeScript Parity Viewer, Live XPC Flag Simulator, and Crashlytics Triage Assistant.
 - **Contract-First 1:1 Codegen (`./bin/madcat codegen`)**: Generates identical Kotlin, Swift, TypeScript models, state machines, XPC flags, and parity test fixtures from a single `madcat.spec.json`.
 - **Visual Figma-to-Simulator Diff (`./bin/madcat visual-diff`)**: Compares Simulator/Emulator screenshots against Figma exports.
+- **Cross-Platform Parity Judge (`./bin/madcat parity-audit`)**: Statically verifies Android, iOS & Web codebases against `madcat.spec.json` and outputs a 0–100% parity score + drift report.
+- **Self-Healing Test Loop (`./bin/madcat heal-tests`) & Blast-Radius Analyzer (`./bin/madcat blast-radius`)**: Classifies `XCUITest`/Compose/Playwright failures and maps Crashlytics traces to sibling platforms and XPC kill switches.
 - **PR-First Enforcement**: Never pushes directly to `main`; always works on `feat/` / `fix/` branches and opens PRs.
 
 ## Quick Start
