@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Unified MadCat CLI entrypoint."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+
+def main() -> None:
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(
+            "MadCat CLI\n\n"
+            "Usage:\n"
+            "  madcat init [--root PATH] [--android PATH] [--ios PATH] [--web PATH]\n"
+            "  madcat codegen --spec madcat.spec.json [--out generated] [--no-web]\n"
+            "  madcat xcode <list-simulators|boot|screenshot|crashes|test> ...\n"
+            "  madcat android <list-devices|screenshot|test> ...\n"
+            "  madcat visual-diff --figma ref.png --actual sim.png [--tolerance 2.0]\n"
+            "  madcat ui [--workspace PATH] [--port 4242]\n"
+        )
+        return
+
+    cmd = sys.argv[1]
+    sys.argv = [f"madcat {cmd}"] + sys.argv[2:]
+
+    if cmd == "init":
+        import madcat_init
+        madcat_init.main()
+    elif cmd == "codegen":
+        import spec_codegen
+        spec_codegen.main()
+    elif cmd in ("xcode", "android"):
+        sys.argv = ["ide_bridge.py", cmd] + sys.argv[1:]
+        import ide_bridge
+        ide_bridge.main()
+    elif cmd == "visual-diff":
+        import visual_diff
+        visual_diff.main()
+    elif cmd == "ui":
+        import mission_control
+        mission_control.main()
+    else:
+        print(f"Unknown command: {cmd}", file=sys.stderr)
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()
