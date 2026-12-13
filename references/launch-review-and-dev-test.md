@@ -4,16 +4,32 @@ Use these templates in **Gates 4, 5, and 7** of Workflow A.
 
 ---
 
-## 1. Dev Test Plan & Checklist (Gate 4)
+## 1. Dev Test Plan, Automated Suites & Rerun Log (Gate 4 — Hard Blocker)
+> **Rule:** Gates 5, 6, and 7 MUST NOT be triggered until all Unit and UI test suites below are written, rerun, and passing.
+
 - **Jira Story**: `<JIRA-KEY>`
 - **XPC / Remote Config States Tested**:
   - [ ] Flag `OFF` (legacy behavior intact, no crashes)
   - [ ] Flag `ON` (happy path + all Figma states)
   - [ ] Malformed / fallback config
+- **Automated Test Coverage**:
+  - [ ] **Android Unit Tests** (business logic, API mocks, XPC flags)
+  - [ ] **Android UI Tests** (Compose UI Test / Espresso covering Figma flows)
+  - [ ] **iOS Unit Tests** (XCTest / Swift Testing for business logic & API mocks)
+  - [ ] **iOS XCUITests** (`XCUIApplication` end-to-end UI flows & states)
+  - [ ] **Web Unit & UI/E2E Tests** *(if enabled)* (Vitest/Jest + Playwright/Cypress)
 - **Parity & API Verification**:
   - [ ] Android and iOS execute identical API sequences and payloads
   - [ ] Error / timeout / retry handling behaves identically on both platforms
-  - [ ] Automated unit tests pass on Android (`<command>`) and iOS (`<command>`) [+ Web]
+
+### Mandatory Test Execution & Rerun Log
+| Platform | Suite Type | Exact Command Run | Rerun Count | Result (Passed / Failed) |
+| :--- | :--- | :--- | :--- | :--- |
+| Android | Unit Tests | `./gradlew testDebugUnitTest` | `<n>` | `<status>` |
+| Android | UI Tests | `./gradlew connectedDebugAndroidTest` | `<n>` | `<status>` |
+| iOS | Unit Tests | `xcodebuild test -scheme <Scheme> -only-testing:<UnitTarget>` | `<n>` | `<status>` |
+| iOS | XCUITest | `xcodebuild test -scheme <Scheme> -only-testing:<UITarget>` | `<n>` | `<status>` |
+| Web *(opt.)* | Unit + UI/E2E | `npm test && npx playwright test` | `<n>` | `<status>` |
 
 ---
 

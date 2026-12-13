@@ -72,10 +72,25 @@ Implement the feature across each target repo (in parallel workers if supported,
 3. **Parity Self-Audit**:
    - Diff the business-logic layers side-by-side (Android vs. iOS [+ Web]) to verify 1:1 parity.
 
-### Gate 4: Initiate Dev Test
-Once implementation is complete:
-1. Run (or have each platform worker run) unit and integration tests covering the centralized business logic, API mocks, and XPC flag states (`ON` / `OFF` / fallback), and record exact test outputs.
-2. Generate the **Dev Test Plan / Checklist** using [launch-review-and-dev-test.md](./references/launch-review-and-dev-test.md) and initiate the dev test run/handoff.
+### Gate 4: Automated Unit & UI Tests + Mandatory Rerun Gate (Hard Blocker)
+Once implementation is complete, **do not proceed to Gate 5 (Launch Review), Gate 6 (Builds), or Gate 7 (Slack)** until all automated unit and UI tests are written, executed, and passing:
+
+1. **Write Automated Unit Test Cases (All Target Platforms)**:
+   - Cover 100% of the centralized business logic, state machine transitions, API request/response mocks, error/retry handling, and all XPC / Remote Config flag states (`ON` / `OFF` / malformed fallback).
+   - **Android**: JUnit / KotlinTest / MockK unit tests.
+   - **iOS**: XCTest / Swift Testing unit tests.
+   - **Web** *(if enabled)*: Jest / Vitest unit tests.
+2. **Write Automated UI Test Cases (All Target Platforms)**:
+   - Cover every key Figma screen, user interaction, loading/empty/error/success state, and flag-gated UI path:
+   - **iOS**: **XCUITest** (`XCUIApplication`, accessibility identifiers, end-to-end UI assertions).
+   - **Android**: **Android UI Tests** (Jetpack Compose `createComposeRule` / Espresso / UIAutomator).
+   - **Web** *(if enabled)*: **Web UI / E2E Tests** (Playwright / Cypress / React Testing Library).
+3. **Execute & Rerun All Test Suites**:
+   - Run every unit test suite and every UI test suite (**iOS XCUITest**, **Android UI tests**, and **Web UI tests** if enabled).
+   - If any test fails or was modified, fix the root cause and **rerun** the full unit + UI test suite until **all suites pass with zero failures**.
+4. **Record Dev Test Evidence & Gate Check**:
+   - Complete the Dev Test Plan / Checklist and Execution Log in [launch-review-and-dev-test.md](./references/launch-review-and-dev-test.md) with exact commands and pass counts.
+   - **Hard Gate:** Only after all unit tests and UI tests (XCUITest, Android UI, Web UI) have been executed and verified green may you trigger **Gate 5 (Launch Review)**, **Gate 6 (Dual Builds & Artifacts)**, and **Gate 7 (Slack Notification)**.
 
 ### Gate 5: Launch Review
 As soon as the Dev Test is created and passing:
