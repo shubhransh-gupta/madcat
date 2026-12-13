@@ -36,3 +36,17 @@ Launch the local-first companion HUD:
 ```bash
 ./bin/madcat ui --workspace . --port 4242
 ```
+
+## 6. Super-Agentic Parity Judge, Self-Heal & Blast Radius
+- **Cross-Platform Parity Judge** (computes 0–100% parity score across Android, iOS & Web against `madcat.spec.json`):
+  ```bash
+  ./bin/madcat parity-audit --spec madcat.spec.json --android /path/to/android --ios /path/to/ios
+  ```
+- **Self-Healing Test Classifier** (classifies `XCUITest` / Android UI / Web E2E failures):
+  ```bash
+  ./bin/madcat heal-tests --log test_failure.log
+  ```
+- **Blast-Radius & Kill-Switch Analyzer** (maps Crashlytics stack traces or diffs to sibling platforms & XPC flags):
+  ```bash
+  ./bin/madcat blast-radius --spec madcat.spec.json --input crash_trace.txt
+  ```
